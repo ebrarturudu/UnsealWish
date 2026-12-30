@@ -1,0 +1,180 @@
+.kapsul-oyun {
+	--ko-vurgu: #8a3f74;
+	--ko-cizgi: #e7c6d6;
+	padding: 1rem;
+	border-radius: 1.5rem;
+	background: #fff;
+	color: #4a3550;
+	box-shadow: 0 8px 30px rgba(138, 63, 116, 0.12);
+	overflow-wrap: anywhere;
+}
+
+.kapsul-oyun * {
+	box-sizing: border-box;
+}
+
+.kapsul-oyun [hidden] {
+	display: none !important;
+}
+
+.kapsul-oyun p {
+	margin: 0 0 1rem;
+}
+
+.kapsul-oyun .ko-baslik {
+	margin: 0 0 0.75rem;
+	font-size: 1.35rem;
+	text-align: center;
+}
+
+.ko-baslik:focus {
+	outline: none;
+}
+
+.ko-etiket {
+	display: block;
+	font-weight: 700;
+}
+
+.ko-girdi {
+	display: block;
+	width: 100%;
+	min-height: 2.75rem;
+	margin: 0.4rem 0 1rem;
+	padding: 0.5rem 0.75rem;
+	border: 2px solid var(--ko-cizgi);
+	border-radius: 1rem;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	font-weight: 400;
+}
+
+.ko-soru {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	min-width: 0;
+	margin: 0 0 1.1rem;
+	padding: 0;
+	border: 0;
+}
+
+.ko-soru legend {
+	margin-bottom: 0.4rem;
+	padding: 0;
+	font-weight: 700;
+}
+
+.ko-soru label {
+	position: relative;
+	flex: 1;
+}
+
+.ko-soru input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.ko-soru span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	border: 2px solid var(--ko-cizgi);
+	border-radius: 1rem;
+}
+
+.ko-soru input:checked + span {
+	border-color: var(--ko-vurgu);
+	background: #fde8f0;
+	font-weight: 700;
+}
+
+.ko-soru input:focus-visible + span {
+	outline: 3px solid var(--ko-vurgu);
+	outline-offset: 2px;
+}
+
+.ko-gizli {
+	position: absolute;
+	left: -9999px;
+}
+
+.ko-dugme {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.1rem;
+	border: 2px solid var(--ko-vurgu);
+	border-radius: 1rem;
+	background: var(--ko-vurgu);
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ko-dugme:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.ko-ikincil {
+	background: #fff;
+	color: var(--ko-vurgu);
+}
+
+.ko-dugmeler {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.ko-anahtar-kutusu {
+	margin: 1.25rem 0;
+	padding: 1rem;
+	border-radius: 1rem;
+	background: #fff4d6;
+}
+
+.kapsul-oyun .ko-hata {
+	margin: 0.75rem 0 0;
+	color: #a3203f;
+	font-weight: 700;
+}
+
+.kapsul-oyun .ko-durum {
+	min-height: 1.6em;
+	font-weight: 700;
+	text-align: center;
+}
+
+.ko-siralama {
+	margin: 1.5rem 0;
+}
+
+.ko-siralama h3 {
+	margin: 0 0 0.5rem;
+}
+
+.ko-liste {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ko-liste li {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.6rem 0;
+	border-bottom: 1px solid var(--ko-cizgi);
+}

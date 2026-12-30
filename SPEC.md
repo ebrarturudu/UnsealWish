@@ -14,7 +14,9 @@ Canlı ortam ücretsiz InfinityFree'dir. `mail()`, cron, SSH ve Composer yoktur;
 - `[kapsul_oyna]`: `?k=<slug>` ile tahmin, sıralama, not bırakma, "sen de kapsül aç" butonu.
 
 ## Sorular (her biri Evet / Hayır)
-2027'de: 1) yeni bir işe başlar mıyım? 2) taşınır mıyım? 3) yurt dışına çıkar mıyım? 4) yeni bir hobi edinir miyim? 5) spora düzenli giderim? 6) saçımda büyük değişiklik yapar mıyım? 7) ehliyet ya da sertifika alır mıyım? 8) evcil hayvan sahiplenir miyim? 9) 10 kitap okur muyum? 10) bir konsere giderim?
+2027'de: 1) yeni bir işe başlar mıyım? 2) taşınır mıyım? 3) yurt dışına çıkar mıyım? 4) yeni bir hobi edinir miyim? 5) spora düzenli gider miyim? 6) saçımda büyük değişiklik yapar mıyım? 7) ehliyet ya da sertifika alır mıyım? 8) evcil hayvan sahiplenir miyim? 9) 10 kitap okur muyum? 10) bir konsere gider miyim?
+
+Arkadaş tahmin ederken aynı sorular üçüncü kişiyle sorulur: "Yeni bir işe başlar mı?"
 
 ## Tablolar (`{$wpdb->prefix}kapsul_*`, `dbDelta` ile)
 - `kapsul`: id, slug (benzersiz, rastgele), sahip_anahtari_hash, takma_ad, cevaplar (JSON), created_at
