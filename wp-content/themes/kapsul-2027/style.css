@@ -1,0 +1,101 @@
+/*
+Theme Name: Kapsül 2027
+Description: 2027 Tahmin Kapsülü için sade, mobil öncelikli pastel tema.
+Version: 0.1.0
+Requires at least: 6.3
+Requires PHP: 7.4
+Text Domain: kapsul-2027
+*/
+
+:root {
+	--zemin: #fff6f1;
+	--kart: #ffffff;
+	--yazi: #4a3550;
+	--vurgu: #8a3f74;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: linear-gradient(180deg, #fde8f0 0, var(--zemin) 320px);
+	color: var(--yazi);
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	font-size: 1rem;
+	line-height: 1.55;
+	overflow-wrap: break-word;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: var(--vurgu);
+}
+
+:focus-visible {
+	outline: 3px solid var(--vurgu);
+	outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.25;
+}
+
+.site-ust,
+.site-ana,
+.site-alt {
+	width: 100%;
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 1rem;
+}
+
+.site-ana {
+	flex: 1;
+}
+
+.site-ust,
+.site-alt {
+	text-align: center;
+}
+
+.site-ad {
+	font-size: 1.1rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.site-alt {
+	font-size: 0.875rem;
+}
+
+.sayfa-baslik {
+	margin: 0 0 1rem;
+	font-size: 1.6rem;
+	text-align: center;
+}
+
+.atla {
+	position: absolute;
+	left: -9999px;
+}
+
+.atla:focus {
+	left: 1rem;
+	top: 1rem;
+	z-index: 10;
+	padding: 0.5rem 1rem;
+	background: var(--kart);
+}

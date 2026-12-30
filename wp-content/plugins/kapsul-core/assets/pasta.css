@@ -1,0 +1,374 @@
+.kapsul-pasta {
+	--kp-yazi: #4a3550;
+	--kp-vurgu: #8a3f74;
+	--kp-cizgi: #e7c6d6;
+	padding: 1rem;
+	border-radius: 1.5rem;
+	background: #fff;
+	color: var(--kp-yazi);
+	box-shadow: 0 8px 30px rgba(138, 63, 116, 0.12);
+}
+
+.kapsul-pasta *,
+.kapsul-pasta *::before,
+.kapsul-pasta *::after {
+	box-sizing: border-box;
+}
+
+.kapsul-pasta [hidden] {
+	display: none !important;
+}
+
+.kp-modlar {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+}
+
+.kp-modlar legend {
+	margin-bottom: 0.4rem;
+	padding: 0;
+	font-weight: 700;
+}
+
+.kp-modlar label {
+	position: relative;
+	flex: 1;
+	cursor: pointer;
+}
+
+.kp-modlar input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.kp-modlar span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.25rem 0.5rem;
+	border: 2px solid var(--kp-cizgi);
+	border-radius: 1rem;
+	font-size: 0.95rem;
+	text-align: center;
+}
+
+.kp-modlar input:checked + span {
+	border-color: var(--kp-vurgu);
+	background: #fde8f0;
+	font-weight: 700;
+}
+
+.kp-modlar input:focus-visible + span {
+	outline: 3px solid var(--kp-vurgu);
+	outline-offset: 2px;
+}
+
+.kp-etiket {
+	display: block;
+	margin-bottom: 0.4rem;
+	font-weight: 700;
+}
+
+.kp-satir {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.kp-madde {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 2px solid var(--kp-cizgi);
+	border-radius: 1rem;
+	color: inherit;
+	font: inherit;
+}
+
+.kp-dugme {
+	min-height: 2.75rem;
+	padding: 0.5rem 1.1rem;
+	border: 2px solid var(--kp-vurgu);
+	border-radius: 1rem;
+	background: var(--kp-vurgu);
+	color: #fff;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.kp-dugme:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.kp-ikincil {
+	background: #fff;
+	color: var(--kp-vurgu);
+}
+
+.kp-sayac,
+.kp-gizlilik {
+	margin: 0.4rem 0 0;
+	font-size: 0.85rem;
+}
+
+/* Pasta */
+.kp-sahne {
+	position: relative;
+	max-width: 20rem;
+	margin: 1.5rem auto 0;
+}
+
+.kp-mumlar {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-content: flex-end;
+	min-height: 4.75rem;
+	max-width: 16.5rem;
+	margin: 0 auto;
+}
+
+/* İkinci mum sırası oluşunca arka sıranın altına üst kat girer. */
+.kp-mumlar::before {
+	content: "";
+	position: absolute;
+	top: 4.5rem;
+	right: -0.25rem;
+	bottom: 0;
+	left: -0.25rem;
+	border-top: 0.6rem solid #f9b8cf;
+	border-radius: 0.6rem 0.6rem 0 0;
+	background: #ffe9d6;
+}
+
+.kp-mum {
+	position: relative;
+	width: 2.75rem;
+	height: 4.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: 0.75rem;
+	background: none;
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.kp-mum.sondu {
+	cursor: default;
+}
+
+.kp-cubuk {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	width: 1.3rem;
+	height: 2.75rem;
+	margin-left: -0.65rem;
+	border-radius: 0.3rem 0.3rem 0.15rem 0.15rem;
+	background: var(--kp-mum);
+	color: var(--kp-yazi);
+	font-size: 0.8rem;
+	font-weight: 700;
+	line-height: 2.75rem;
+	text-align: center;
+}
+
+.kp-alev {
+	position: absolute;
+	bottom: 2.9rem;
+	left: 50%;
+	width: 1rem;
+	height: 1.5rem;
+	margin-left: -0.5rem;
+	border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+	background: radial-gradient(circle at 50% 75%, #fff3b0 0 25%, #ffc65c 55%, #ff9d5c 100%);
+	box-shadow: 0 0 12px rgba(255, 190, 90, 0.8);
+	transform-origin: 50% 100%;
+	animation: kp-titre 0.9s ease-in-out infinite alternate;
+}
+
+.kp-mum:nth-child(even) .kp-alev {
+	animation-delay: -0.4s;
+}
+
+.kp-mum.sondu .kp-alev {
+	width: 0.35rem;
+	height: 1.2rem;
+	margin-left: -0.175rem;
+	border-radius: 1rem;
+	background: #b9adbd;
+	box-shadow: none;
+	opacity: 0;
+	animation: kp-duman 1.1s ease-out;
+}
+
+.kp-govde {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 7rem;
+	border-radius: 1rem 1rem 0.5rem 0.5rem;
+	background: #ffd9b8;
+}
+
+/* Krema */
+.kp-govde::before {
+	content: "";
+	position: absolute;
+	top: -0.25rem;
+	left: -0.25rem;
+	right: -0.25rem;
+	height: 2.75rem;
+	border-radius: 1rem 1rem 0 0;
+	background:
+		radial-gradient(circle at 50% 0, #f9b8cf 0 0.95rem, transparent 1rem) 0 1.6rem / 2.05rem 1.2rem round no-repeat,
+		linear-gradient(#f9b8cf, #f9b8cf) 0 0 / 100% 1.65rem no-repeat;
+}
+
+.kp-govde span {
+	position: relative;
+	margin-top: 2.5rem;
+	padding: 0 0.75rem;
+	border-radius: 1rem;
+	background: #fff;
+	font-size: 1.25rem;
+	font-weight: 800;
+	letter-spacing: 0.1em;
+}
+
+.kp-tabak {
+	height: 0.8rem;
+	margin: 0 -0.5rem;
+	border-radius: 0.2rem 0.2rem 1rem 1rem;
+	background: #cfe3f5;
+}
+
+.kp-durum {
+	min-height: 1.6em;
+	margin: 0.75rem 0;
+	font-weight: 700;
+	text-align: center;
+}
+
+.kp-bitti {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.kp-onizleme {
+	text-align: center;
+}
+
+.kp-onizleme img {
+	display: block;
+	width: 100%;
+	max-width: 18rem;
+	margin: 0 auto;
+	border-radius: 1rem;
+}
+
+.kp-liste {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kp-liste li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.25rem 0;
+	border-bottom: 1px solid var(--kp-cizgi);
+}
+
+.kp-liste span {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.kp-sil {
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: 0;
+	background: none;
+	color: var(--kp-vurgu);
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.kp-konfeti {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.kp-konfeti i {
+	position: absolute;
+	top: -1rem;
+	width: 0.5rem;
+	height: 0.8rem;
+	border-radius: 0.15rem;
+	animation: kp-dus 1.8s ease-in both;
+}
+
+@keyframes kp-titre {
+	from {
+		transform: scale(1) rotate(-3deg);
+	}
+	to {
+		transform: scale(0.92, 1.08) rotate(3deg);
+	}
+}
+
+@keyframes kp-duman {
+	from {
+		opacity: 0.8;
+		transform: translateY(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-1rem);
+	}
+}
+
+@keyframes kp-dus {
+	from {
+		opacity: 1;
+		transform: translateY(0) rotate(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(16rem) rotate(540deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.kapsul-pasta .kp-alev {
+		animation: none;
+	}
+
+	.kp-konfeti {
+		display: none;
+	}
+}

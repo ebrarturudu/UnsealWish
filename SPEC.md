@@ -1,0 +1,44 @@
+# SPEC: 2027 Tahmin Kapsülü
+Ürün özeti docs/PROJE.md'de. Çelişki olursa bu dosya geçerli.
+Hedef: en geç 3 Ocak 2027'de canlı demo.
+Repo: GitHub'da `UnsealWish`.
+
+## Barındırma kısıtları
+Canlı ortam ücretsiz InfinityFree'dir. `mail()`, cron, SSH ve Composer yoktur; kod bunlara dayanmaz.
+- Dosyalar FTP ile yüklenir; derleme adımı ve Composer paketi kullanılmaz.
+- Tarih kilidi zamanlanmış görevle açılmaz; her istekte sunucu saatine göre kontrol edilir.
+
+## Sayfalar (kısa kodlarla)
+- `[kapsul_pasta]`: madde ekle, mod seç (başardıklarım / başaramadıklarım), mumlara dokunarak söndür, görsel indir. En fazla 12 madde, madde başına 80 karakter. İlk sürüm veritabanı ve mikrofon kullanmaz.
+- `[kapsul_olustur]`: takma ad, 10 cevap; paylaşım linki ve sahip anahtarı verir.
+- `[kapsul_oyna]`: `?k=<slug>` ile tahmin, sıralama, not bırakma, "sen de kapsül aç" butonu.
+
+## Sorular (her biri Evet / Hayır)
+2027'de: 1) yeni bir işe başlar mıyım? 2) taşınır mıyım? 3) yurt dışına çıkar mıyım? 4) yeni bir hobi edinir miyim? 5) spora düzenli giderim? 6) saçımda büyük değişiklik yapar mıyım? 7) ehliyet ya da sertifika alır mıyım? 8) evcil hayvan sahiplenir miyim? 9) 10 kitap okur muyum? 10) bir konsere giderim?
+
+## Tablolar (`{$wpdb->prefix}kapsul_*`, `dbDelta` ile)
+- `kapsul`: id, slug (benzersiz, rastgele), sahip_anahtari_hash, takma_ad, cevaplar (JSON), created_at
+- `tahmin`: id, kapsul_id, takma_ad, cevaplar (JSON), puan, created_at
+- `not`: id, kapsul_id, yazan, metin, created_at
+
+## REST API (`/wp-json/kapsul/v1`)
+- `POST /kapsul`: oluştur
+- `GET /kapsul/{slug}`: takma ad ve sıralama (cevaplar dönmez)
+- `POST /kapsul/{slug}/tahmin`: puanı sunucu hesaplar (eşleşen cevap sayısı)
+- `POST /kapsul/{slug}/not`: not bırak
+- `GET /kapsul/{slug}/notlar`: sahip anahtarı ister; 2027-12-31 00:00 (Europe/Istanbul) öncesinde hiçbir zaman metin dönmez
+
+Girişsiz uçlarda güvenlik: uzunluk sınırı, sanitize, honeypot, IP bazlı istek sınırlama.
+
+## Arayüz
+Mobil öncelikli, sevimli pastel tasarım, sade CSS/JS, dış kütüphane yok. Türkçe metin. Mumlar dokunarak (klavyeyle de) söner; ilk sürümde mikrofon yok.
+
+## Aşamalar
+1. Tema iskeleti + pasta
+2. Kapsül, tahmin, sıralama
+3. Notlar, animasyon, güvenlik kontrolü, canlı demo
+
+E-posta bu sürümün kapsamı dışında.
+
+## Bitti sayılması için
+Her aşama LocalWP'de telefon genişliğinde hatasız çalışır ve PHP uyarısı vermez.
