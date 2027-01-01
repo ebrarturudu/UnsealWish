@@ -43,6 +43,32 @@
 		return govde;
 	}
 
+	function oge( etiket, sinif, metin ) {
+		const el = document.createElement( etiket );
+		el.className = sinif || '';
+		el.textContent = metin || '';
+		return el;
+	}
+
+	// Evet / Hayır'lı soru kartı. Radyo adları karta özel olmalı.
+	let kartNo = 0;
+	function soruKarti( metin ) {
+		const kart = oge( 'fieldset', 'ko-soru' );
+		const ad = 'ko-soru-' + ( ++kartNo );
+		kart.append( oge( 'legend', '', metin ) );
+		[ [ 'Evet', '1' ], [ 'Hayır', '0' ] ].forEach( function ( secenek ) {
+			const etiket = oge( 'label' );
+			const radyo = oge( 'input' );
+			radyo.type = 'radio';
+			radyo.name = ad;
+			radyo.value = secenek[ 1 ];
+			radyo.required = true;
+			etiket.append( radyo, oge( 'span', '', secenek[ 0 ] ) );
+			kart.append( etiket );
+		} );
+		return kart;
+	}
+
 	function formuBagla( kok, gonder ) {
 		const form = kok.querySelector( '.ko-form' );
 		const dugme = form.querySelector( '[type="submit"]' );
@@ -87,7 +113,88 @@
 			sonuc.hidden = false;
 		}
 
+		const havuz = JSON.parse( bul( '.ko-veri' ).textContent );
+		const metinler = Object.assign( {}, ...havuz.gruplar.map( function ( grup ) {
+			return grup.sorular;
+		} ) );
+		const sorular = havuz.varsayilan.slice();
+		const kartlar = bul( '.ko-sorular' );
+		const secici = bul( '.ko-secici' );
+		const ozelGirdi = bul( '.ko-ozel' );
+		let degisen = 0;
+
+		function ozelMi( soru ) {
+			return soru.startsWith( 'ozel:' );
+		}
+
+		function kartOlustur( soru, i ) {
+			const kart = soruKarti( i + 1 + '. ' + ( ozelMi( soru ) ? soru.slice( 5 ) : metinler[ soru ] ) );
+			const degistir = oge( 'button', 'ko-degistir', 'Soruyu değiştir' );
+			degistir.type = 'button';
+			degistir.setAttribute( 'aria-label', i + 1 + '. soruyu değiştir' );
+			degistir.addEventListener( 'click', function () {
+				seciciyiAc( i );
+			} );
+			kart.append( degistir );
+			return kart;
+		}
+
+		function seciciyiAc( i ) {
+			degisen = i;
+			const ozelDolu = ! ozelMi( sorular[ i ] ) && sorular.filter( ozelMi ).length >= havuz.ozelSinir;
+			ozelGirdi.value = ozelMi( sorular[ i ] ) ? sorular[ i ].slice( 5 ) : '';
+			ozelGirdi.disabled = ozelDolu;
+			bul( '.ko-ozel-form button' ).disabled = ozelDolu;
+			ozelNotu( ozelDolu ? 'En fazla ' + havuz.ozelSinir + ' soruyu kendin yazabilirsin.' : 'Arkadaşının okuyacağı gibi yaz.' );
+			bul( '.ko-havuz' ).replaceChildren( ...havuz.gruplar.map( function ( grup ) {
+				const bolum = oge( 'section' );
+				bolum.append( oge( 'h3', '', grup.ad ) );
+				Object.keys( grup.sorular ).forEach( function ( anahtar ) {
+					if ( sorular.includes( anahtar ) ) {
+						return;
+					}
+					const secenek = oge( 'button', 'ko-secenek', grup.sorular[ anahtar ] );
+					secenek.type = 'button';
+					secenek.addEventListener( 'click', function () {
+						soruyuDegistir( anahtar );
+					} );
+					bolum.append( secenek );
+				} );
+				return bolum;
+			} ) );
+			secici.showModal();
+			secici.scrollTop = 0;
+		}
+
+		function ozelNotu( metin ) {
+			bul( '.ko-ozel-not' ).textContent = metin;
+		}
+
+		function soruyuDegistir( soru ) {
+			sorular[ degisen ] = soru;
+			kartlar.children[ degisen ].replaceWith( kartOlustur( soru, degisen ) );
+			secici.close();
+			kartlar.children[ degisen ].querySelector( 'input' ).focus();
+		}
+
+		bul( '.ko-ozel-form' ).addEventListener( 'submit', function ( olay ) {
+			olay.preventDefault();
+			const soru = 'ozel:' + ozelGirdi.value.replace( /\s+/g, ' ' ).trim();
+			if ( soru === 'ozel:' ) {
+				ozelNotu( 'Önce sorunu yaz.' );
+			} else if ( soru !== sorular[ degisen ] && sorular.includes( soru ) ) {
+				ozelNotu( 'Bu soruyu zaten ekledin.' );
+			} else {
+				soruyuDegistir( soru );
+			}
+		} );
+		bul( '.ko-vazgec' ).addEventListener( 'click', function () {
+			secici.close();
+		} );
+		kartlar.append( ...sorular.map( kartOlustur ) );
+
 		formuBagla( kok, async function ( veri ) {
+			veri.sorular = sorular;
 			const kapsul = await istek( kok.dataset.api, veri );
 			sakla( 'kapsul-sahip', kapsul.slug, kapsul.sahip_anahtari );
 			goster( kapsul.slug, kapsul.sahip_anahtari );
@@ -175,6 +282,9 @@
 			baslik.textContent = kapsul.takma_ad + ' 2027’de neler yapacak?';
 			baslik.hidden = false;
 			durum.textContent = '';
+			bul( '.ko-sorular' ).append( ...kapsul.sorular.map( function ( soru, i ) {
+				return soruKarti( i + 1 + '. ' + soru );
+			} ) );
 			siralamayiYaz( kapsul.siralama );
 		} catch ( sorun ) {
 			durum.textContent = sorun.message;

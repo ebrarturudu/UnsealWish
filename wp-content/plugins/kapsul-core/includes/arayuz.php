@@ -65,24 +65,17 @@ function kapsul_core_sayfa_adresi( $yol ) {
 }
 
 /**
- * Takma ad, 10 soru, honeypot ve gönder düğmesinden oluşan form.
+ * Takma ad, honeypot ve gönder düğmesinden oluşan form. Soruları oyun.js yazar.
  *
- * @param string $bicim  Soru biçimi: 'ben' veya 'o'.
- * @param string $dugme  Düğme yazısı.
+ * @param string $dugme Düğme yazısı.
  */
-function kapsul_core_form( $bicim, $dugme ) {
+function kapsul_core_form( $dugme ) {
 	$kimlik = wp_unique_id( 'kapsul-form-' );
 	?>
 	<form class="ko-form" autocomplete="off">
 		<label class="ko-etiket" for="<?php echo esc_attr( $kimlik ); ?>-ad">Takma adın</label>
 		<input class="ko-girdi ko-ad" id="<?php echo esc_attr( $kimlik ); ?>-ad" type="text" maxlength="30" required>
-		<?php foreach ( kapsul_core_sorular() as $i => $soru ) : ?>
-			<fieldset class="ko-soru">
-				<legend><?php echo esc_html( ( $i + 1 ) . '. ' . $soru[ $bicim ] ); ?></legend>
-				<label><input type="radio" name="<?php echo esc_attr( $kimlik . '-' . $i ); ?>" value="1" required><span>Evet</span></label>
-				<label><input type="radio" name="<?php echo esc_attr( $kimlik . '-' . $i ); ?>" value="0"><span>Hayır</span></label>
-			</fieldset>
-		<?php endforeach; ?>
+		<div class="ko-sorular"></div>
 		<div class="ko-gizli" aria-hidden="true">
 			<label>Bu alanı boş bırak <input class="ko-web" type="text" tabindex="-1" autocomplete="off"></label>
 		</div>
@@ -90,6 +83,26 @@ function kapsul_core_form( $bicim, $dugme ) {
 		<p class="ko-hata" role="alert"></p>
 	</form>
 	<?php
+}
+
+/**
+ * Soru seçicinin ihtiyaç duyduğu veri.
+ *
+ * @return array
+ */
+function kapsul_core_arayuz_verisi() {
+	$gruplar = array();
+	foreach ( kapsul_core_havuz() as $ad => $sorular ) {
+		$gruplar[] = array(
+			'ad'      => $ad,
+			'sorular' => wp_list_pluck( $sorular, 0 ),
+		);
+	}
+	return array(
+		'gruplar'    => $gruplar,
+		'varsayilan' => kapsul_core_varsayilan_sorular(),
+		'ozelSinir'  => KAPSUL_CORE_OZEL_SORU,
+	);
 }
 
 /**
@@ -110,8 +123,22 @@ function kapsul_core_olustur_kisa_kodu( $ozellikler ) {
 
 		<div class="ko-form-bolumu" hidden>
 			<p>2027'de neler olacak? Gizlice cevapla, linki paylaş; arkadaşların seni ne kadar tanıyor görelim.</p>
-			<?php kapsul_core_form( 'ben', 'Kapsülü kilitle' ); ?>
+			<p>Beğenmediğin soruyu değiştirebilir, en fazla <?php echo esc_html( KAPSUL_CORE_OZEL_SORU ); ?> tanesini kendin yazabilirsin.</p>
+			<?php kapsul_core_form( 'Kapsülü kilitle' ); ?>
 		</div>
+
+		<dialog class="ko-secici" aria-label="Soru seç">
+			<form class="ko-ozel-form" autocomplete="off">
+				<label class="ko-etiket">Kendi sorunu yaz
+					<input class="ko-girdi ko-ozel" type="text" maxlength="<?php echo esc_attr( KAPSUL_CORE_OZEL_UZUNLUK ); ?>" placeholder="Ayşe maratona katılır mı?">
+				</label>
+				<p class="ko-ozel-not">Arkadaşının okuyacağı gibi yaz.</p>
+				<button class="ko-dugme" type="submit">Bu soruyu kullan</button>
+			</form>
+			<div class="ko-havuz"></div>
+			<button class="ko-dugme ko-ikincil ko-vazgec" type="button">Vazgeç</button>
+		</dialog>
+		<script type="application/json" class="ko-veri"><?php echo wp_json_encode( kapsul_core_arayuz_verisi(), JSON_HEX_TAG | JSON_HEX_AMP ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></script>
 
 		<div class="ko-sonuc" hidden>
 			<h2 class="ko-baslik" tabindex="-1">Kapsülün hazır!</h2>
@@ -162,7 +189,7 @@ function kapsul_core_oyna_kisa_kodu( $ozellikler ) {
 
 		<div class="ko-form-bolumu" hidden>
 			<p>Sence hangileri olacak? Tahmin et, sıralamaya gir.</p>
-			<?php kapsul_core_form( 'o', 'Tahminimi gönder' ); ?>
+			<?php kapsul_core_form( 'Tahminimi gönder' ); ?>
 		</div>
 
 		<div class="ko-siralama" hidden>

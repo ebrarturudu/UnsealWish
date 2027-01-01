@@ -1,7 +1,7 @@
 /*
 Theme Name: Kapsül 2027
 Description: 2027 Tahmin Kapsülü için sade, mobil öncelikli pastel tema.
-Version: 0.1.0
+Version: 0.2.0
 Requires at least: 6.3
 Requires PHP: 7.4
 Text Domain: kapsul-2027
@@ -98,4 +98,39 @@ h3 {
 	z-index: 10;
 	padding: 0.5rem 1rem;
 	background: var(--kart);
+}
+
+.tanitim {
+	margin: 0 0 1.5rem;
+	text-align: center;
+}
+
+.kart {
+	margin-bottom: 1.25rem;
+	padding: 1.25rem;
+	border-radius: 1.5rem;
+	background: var(--kart);
+	box-shadow: 0 8px 30px rgba(138, 63, 116, 0.12);
+	text-align: center;
+}
+
+.kart h2,
+.kart p {
+	margin: 0 0 0.75rem;
+}
+
+.kart-simge {
+	font-size: 2.75rem;
+	line-height: 1.2;
+}
+
+.kart-dugme {
+	display: inline-block;
+	min-height: 2.75rem;
+	padding: 0.6rem 1.5rem;
+	border-radius: 999px;
+	background: var(--vurgu);
+	color: #fff;
+	font-weight: 700;
+	text-decoration: none;
 }

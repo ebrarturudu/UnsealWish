@@ -14,12 +14,11 @@ defined( 'ABSPATH' ) || exit;
  * Uçları kaydeder.
  */
 function kapsul_core_api_kaydet() {
-	$soru_sayisi = count( kapsul_core_sorular() );
-	$denetim     = array(
+	$denetim = array(
 		'validate_callback' => 'rest_validate_request_arg',
 		'sanitize_callback' => 'rest_sanitize_request_arg',
 	);
-	$form        = array(
+	$form    = array(
 		'takma_ad' => $denetim + array(
 			'type'      => 'string',
 			'required'  => true,
@@ -29,8 +28,8 @@ function kapsul_core_api_kaydet() {
 		'cevaplar' => $denetim + array(
 			'type'     => 'array',
 			'required' => true,
-			'minItems' => $soru_sayisi,
-			'maxItems' => $soru_sayisi,
+			'minItems' => KAPSUL_CORE_SORU_SAYISI,
+			'maxItems' => KAPSUL_CORE_SORU_SAYISI,
 			'items'    => array( 'type' => 'boolean' ),
 		),
 		// Honeypot: insanlar bu alanı görmez, dolu gelirse istek reddedilir.
@@ -48,7 +47,15 @@ function kapsul_core_api_kaydet() {
 			'methods'             => 'POST',
 			'callback'            => 'kapsul_core_api_olustur',
 			'permission_callback' => '__return_true',
-			'args'                => $form,
+			'args'                => $form + array(
+				'sorular' => $denetim + array(
+					'type'     => 'array',
+					'default'  => kapsul_core_varsayilan_sorular(),
+					'minItems' => KAPSUL_CORE_SORU_SAYISI,
+					'maxItems' => KAPSUL_CORE_SORU_SAYISI,
+					'items'    => array( 'type' => 'string' ),
+				),
+			),
 		)
 	);
 	register_rest_route(
@@ -130,7 +137,7 @@ function kapsul_core_kapsul_bul( $slug ) {
 	global $wpdb;
 	$tablo  = kapsul_core_tablo( 'kapsul' );
 	$kapsul = $wpdb->get_row(
-		$wpdb->prepare( "SELECT id, takma_ad, cevaplar FROM $tablo WHERE slug = %s", $slug ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->prepare( "SELECT id, takma_ad, sorular, cevaplar FROM $tablo WHERE slug = %s", $slug ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	);
 	if ( ! $kapsul ) {
 		return new WP_Error( 'kapsul_yok', 'Bu kapsül bulunamadı.', array( 'status' => 404 ) );
@@ -182,6 +189,10 @@ function kapsul_core_api_olustur( $istek ) {
 	if ( is_wp_error( $ad ) ) {
 		return $ad;
 	}
+	$sorular = kapsul_core_sorulari_dogrula( $istek['sorular'] );
+	if ( is_wp_error( $sorular ) ) {
+		return $sorular;
+	}
 	$sinir = kapsul_core_istek_siniri( 'olustur', 10 );
 	if ( is_wp_error( $sinir ) ) {
 		return $sinir;
@@ -195,6 +206,7 @@ function kapsul_core_api_olustur( $istek ) {
 			'slug'                => $slug,
 			'sahip_anahtari_hash' => hash( 'sha256', $anahtar ),
 			'takma_ad'            => $ad,
+			'sorular'             => wp_json_encode( $sorular ),
 			'cevaplar'            => wp_json_encode( $istek['cevaplar'] ),
 			'created_at'          => current_time( 'mysql', true ),
 		),
@@ -230,6 +242,7 @@ function kapsul_core_api_oku( $istek ) {
 	$yanit = new WP_REST_Response(
 		array(
 			'takma_ad' => $kapsul->takma_ad,
+			'sorular'  => kapsul_core_soru_metinleri( $kapsul->sorular ),
 			'siralama' => kapsul_core_siralama( $kapsul->id ),
 		)
 	);

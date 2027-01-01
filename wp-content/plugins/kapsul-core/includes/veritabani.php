@@ -8,7 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tablo yapısı değişince artır; tablolar bir sonraki istekte güncellenir.
-define( 'KAPSUL_CORE_DB_SURUM', '1' );
+define( 'KAPSUL_CORE_DB_SURUM', '2' );
 
 /**
  * Tablo adını verir.
@@ -39,6 +39,7 @@ function kapsul_core_tablolari_kur() {
 			slug varchar(32) NOT NULL,
 			sahip_anahtari_hash char(64) NOT NULL,
 			takma_ad varchar(60) NOT NULL,
+			sorular text,
 			cevaplar text NOT NULL,
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
@@ -63,6 +64,9 @@ function kapsul_core_tablolari_kur() {
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tablo ) ) ) !== $tablo ) {
 			return;
 		}
+	}
+	if ( ! $wpdb->get_var( "SHOW COLUMNS FROM $kapsul LIKE 'sorular'" ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return;
 	}
 	update_option( 'kapsul_core_db_surum', KAPSUL_CORE_DB_SURUM );
 }
