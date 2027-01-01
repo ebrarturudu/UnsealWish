@@ -12,7 +12,7 @@ Canlı ortam ücretsiz InfinityFree'dir. `mail()`, cron, SSH ve Composer yoktur;
 Ana sayfa temadaki `front-page.php` dosyasıdır; `/olustur/` ve `/pasta/` sayfalarına götürür.
 - `[kapsul_pasta]`: madde ekle, mod seç (başardıklarım / başaramadıklarım), mumlara dokunarak söndür, görsel indir. En fazla 12 madde, madde başına 80 karakter. İlk sürüm veritabanı ve mikrofon kullanmaz.
 - `[kapsul_olustur]`: takma ad, 10 cevap; paylaşım linki ve sahip anahtarı verir.
-- `[kapsul_oyna]`: `?k=<slug>` ile tahmin, sıralama, not bırakma, "sen de kapsül aç" butonu.
+- `[kapsul_oyna]`: `?k=<slug>` ile tahmin, sıralama, tahminden sonra not bırakma, sahibine not sayısı ve kalan gün, "sen de kapsül aç" butonu.
 
 ## Sorular (her biri Evet / Hayır)
 Her kapsülde 10 soru vardır. `includes/sorular.php` içindeki 30 soruluk havuzdan seçilir; sahibi en fazla 3 soruyu kendisi yazabilir (en çok 80 karakter, arkadaşının göreceği biçimde). Kapsül kendi sorularını saklar.
@@ -30,15 +30,17 @@ Arkadaş tahmin ederken havuz soruları üçüncü kişiyle sorulur: "Yeni bir i
 - `POST /kapsul`: oluştur
 - `GET /kapsul/{slug}`: takma ad, sorular ve sıralama (cevaplar dönmez)
 - `POST /kapsul/{slug}/tahmin`: puanı sunucu hesaplar (eşleşen cevap sayısı)
-- `POST /kapsul/{slug}/not`: not bırak
-- `GET /kapsul/{slug}/notlar`: sahip anahtarı ister; 2027-12-31 00:00 (Europe/Istanbul) öncesinde hiçbir zaman metin dönmez
+- `POST /kapsul/{slug}/not`: not bırak (en çok 500 karakter, kapsül başına 200 not; notlar açıldıktan sonra kapanır)
+- `GET /kapsul/{slug}/notlar`: sahip anahtarını `X-Kapsul-Anahtar` başlığında ister, sayı ve kalan günü döner; 2027-12-31 00:00 (Europe/Istanbul) öncesinde hiçbir zaman metin dönmez
 
-Yönetim panelindeki "Kapsüller" ekranından uygunsuz kapsüller silinebilir.
+Yönetim panelindeki "Kapsüller" ekranından uygunsuz kapsüller notlarıyla birlikte silinebilir; ekran not metinlerini göstermez.
 
 Girişsiz uçlarda güvenlik: uzunluk sınırı, sanitize, honeypot, IP bazlı istek sınırlama.
 
 ## Arayüz
 Mobil öncelikli, sevimli pastel tasarım, sade CSS/JS, dış kütüphane yok. Türkçe metin. Mumlar dokunarak (klavyeyle de) söner; ilk sürümde mikrofon yok.
+
+Animasyonlar: kapsül kapağı ve kilidi, sayan puan, 8 ve üstünde konfeti, hafif kar, düğme zıplaması. Hepsi `prefers-reduced-motion` açıkken kapanır.
 
 ## Aşamalar
 1. Tema iskeleti + pasta

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Kapsül Core
  * Description: 2027 Tahmin Kapsülü'nün işlevleri. Kısa kodlar: [kapsul_pasta], [kapsul_olustur], [kapsul_oyna]
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Text Domain: kapsul-core
@@ -12,11 +12,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KAPSUL_CORE_SURUM', '0.3.0' );
+define( 'KAPSUL_CORE_SURUM', '0.4.0' );
 
 require_once __DIR__ . '/includes/sorular.php';
 require_once __DIR__ . '/includes/veritabani.php';
 require_once __DIR__ . '/includes/api.php';
+require_once __DIR__ . '/includes/notlar.php';
 require_once __DIR__ . '/includes/arayuz.php';
 require_once __DIR__ . '/includes/yonetim.php';
 

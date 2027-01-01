@@ -114,13 +114,24 @@ function kapsul_core_istek_siniri( $tur, $en_fazla ) {
 }
 
 /**
+ * Tek satırlık düz metin. sanitize_text_field() "<3" yazısını "&lt;3" yapar; çıktıda ayrıca
+ * kaçışlandığı için burada geri çevrilir.
+ *
+ * @param string $metin Ham metin.
+ * @return string
+ */
+function kapsul_core_duz_metin( $metin ) {
+	return trim( wp_specialchars_decode( sanitize_text_field( $metin ), ENT_NOQUOTES ) );
+}
+
+/**
  * Takma adı temizler.
  *
  * @param WP_REST_Request $istek İstek.
  * @return string|WP_Error
  */
 function kapsul_core_takma_ad( $istek ) {
-	$ad = sanitize_text_field( $istek['takma_ad'] );
+	$ad = kapsul_core_duz_metin( $istek['takma_ad'] );
 	if ( '' === $ad ) {
 		return new WP_Error( 'kapsul_takma_ad', 'Bir takma ad yaz.', array( 'status' => 400 ) );
 	}
@@ -137,7 +148,7 @@ function kapsul_core_kapsul_bul( $slug ) {
 	global $wpdb;
 	$tablo  = kapsul_core_tablo( 'kapsul' );
 	$kapsul = $wpdb->get_row(
-		$wpdb->prepare( "SELECT id, takma_ad, sorular, cevaplar FROM $tablo WHERE slug = %s", $slug ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->prepare( "SELECT id, sahip_anahtari_hash, takma_ad, sorular, cevaplar FROM $tablo WHERE slug = %s", $slug ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	);
 	if ( ! $kapsul ) {
 		return new WP_Error( 'kapsul_yok', 'Bu kapsül bulunamadı.', array( 'status' => 404 ) );
@@ -241,9 +252,10 @@ function kapsul_core_api_oku( $istek ) {
 	}
 	$yanit = new WP_REST_Response(
 		array(
-			'takma_ad' => $kapsul->takma_ad,
-			'sorular'  => kapsul_core_soru_metinleri( $kapsul->sorular ),
-			'siralama' => kapsul_core_siralama( $kapsul->id ),
+			'takma_ad'    => $kapsul->takma_ad,
+			'sorular'     => kapsul_core_soru_metinleri( $kapsul->sorular ),
+			'siralama'    => kapsul_core_siralama( $kapsul->id ),
+			'notlar_acik' => ! kapsul_core_nota_kalan(),
 		)
 	);
 	$yanit->header( 'Cache-Control', 'no-store' );

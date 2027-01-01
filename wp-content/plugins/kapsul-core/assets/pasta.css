@@ -363,6 +363,16 @@
 	}
 }
 
+@media (prefers-reduced-motion: no-preference) {
+	.kp-dugme {
+		transition: transform 0.25s cubic-bezier(0.3, 2.2, 0.5, 1);
+	}
+
+	.kp-dugme:active:not(:disabled) {
+		transform: scale(0.95);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.kapsul-pasta .kp-alev {
 		animation: none;

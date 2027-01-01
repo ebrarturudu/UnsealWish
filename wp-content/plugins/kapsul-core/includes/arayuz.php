@@ -141,6 +141,7 @@ function kapsul_core_olustur_kisa_kodu( $ozellikler ) {
 		<script type="application/json" class="ko-veri"><?php echo wp_json_encode( kapsul_core_arayuz_verisi(), JSON_HEX_TAG | JSON_HEX_AMP ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></script>
 
 		<div class="ko-sonuc" hidden>
+			<div class="ko-kapsul" aria-hidden="true"><span class="ko-kapak"></span><span class="ko-govde"></span><span class="ko-kilit"></span></div>
 			<h2 class="ko-baslik" tabindex="-1">Kapsülün hazır!</h2>
 			<label class="ko-etiket">Arkadaşlarına gönder
 				<input class="ko-girdi ko-link" type="text" readonly>
@@ -148,14 +149,14 @@ function kapsul_core_olustur_kisa_kodu( $ozellikler ) {
 			<div class="ko-dugmeler">
 				<button class="ko-dugme ko-paylas" type="button" hidden>Paylaş</button>
 				<button class="ko-dugme ko-kopyala" type="button" data-kaynak=".ko-link">Linki kopyala</button>
-				<a class="ko-dugme ko-ikincil ko-git" href="#">Sıralamayı gör</a>
+				<a class="ko-dugme ko-ikincil ko-git" href="#">Kapsülüme git</a>
 			</div>
 
 			<div class="ko-anahtar-kutusu">
 				<label class="ko-etiket">Sahip anahtarın (kimseyle paylaşma)
 					<input class="ko-girdi ko-anahtar" type="text" readonly>
 				</label>
-				<p>Bu anahtarı bir yere kaydet. Kapsülün senin olduğunu yalnızca bu kanıtlar; kaybolursa geri getiremeyiz.</p>
+				<p>Bu anahtarı bir yere kaydet. Notlarını başka bir telefonda yalnızca bununla açabilirsin. Kapsülün senin olduğunu yalnızca bu kanıtlar; kaybolursa geri getiremeyiz.</p>
 				<button class="ko-dugme ko-ikincil ko-kopyala" type="button" data-kaynak=".ko-anahtar">Anahtarı kopyala</button>
 			</div>
 
@@ -185,6 +186,7 @@ function kapsul_core_oyna_kisa_kodu( $ozellikler ) {
 		<noscript><p>Tahmin etmek için tarayıcında JavaScript açık olmalı.</p></noscript>
 
 		<h2 class="ko-baslik" tabindex="-1" hidden></h2>
+		<p class="ko-puan" aria-hidden="true" hidden></p>
 		<p class="ko-durum" role="status"></p>
 
 		<div class="ko-form-bolumu" hidden>
@@ -198,7 +200,43 @@ function kapsul_core_oyna_kisa_kodu( $ozellikler ) {
 			<ol class="ko-liste"></ol>
 		</div>
 
+		<section class="ko-notlar" hidden>
+			<h3>Gelecek notların</h3>
+			<p class="ko-not-ozeti"></p>
+			<ul class="ko-not-listesi"></ul>
+		</section>
+
+		<section class="ko-not-bolumu" hidden>
+			<h3 class="ko-not-baslik"></h3>
+			<form class="ko-not-formu" autocomplete="off">
+				<label class="ko-etiket ko-yazan-alani">Adın
+					<input class="ko-girdi ko-yazan" type="text" maxlength="30" required>
+				</label>
+				<label class="ko-etiket">Notun
+					<textarea class="ko-girdi ko-metin" rows="4" maxlength="<?php echo esc_attr( KAPSUL_CORE_NOT_UZUNLUK ); ?>" required></textarea>
+				</label>
+				<div class="ko-gizli" aria-hidden="true">
+					<label>Bu alanı boş bırak <input class="ko-web" type="text" tabindex="-1" autocomplete="off"></label>
+				</div>
+				<p>Not, 31 Aralık 2027’ye kadar kilitli kalır; sonra yalnızca kapsülün sahibine açılır.</p>
+				<button class="ko-dugme" type="submit">Notu kilitle</button>
+				<p class="ko-hata" role="alert"></p>
+			</form>
+			<p class="ko-not-durum" role="status"></p>
+		</section>
+
 		<a class="ko-dugme ko-ikincil" href="<?php echo esc_url( kapsul_core_sayfa_adresi( $ozellikler['olustur'] ) ); ?>">Sen de kapsül aç</a>
+
+		<details class="ko-sahip" hidden>
+			<summary>Bu kapsül senin mi?</summary>
+			<form class="ko-sahip-formu" autocomplete="off">
+				<label class="ko-etiket">Sahip anahtarın
+					<input class="ko-girdi ko-sahip-anahtari" type="text" maxlength="40" autocapitalize="none" spellcheck="false" required>
+				</label>
+				<button class="ko-dugme" type="submit">Kapsülümü göster</button>
+				<p class="ko-hata" role="alert"></p>
+			</form>
+		</details>
 	</div>
 	<?php
 	return ob_get_clean();

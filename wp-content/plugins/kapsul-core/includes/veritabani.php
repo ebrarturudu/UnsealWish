@@ -8,12 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 // Tablo yapısı değişince artır; tablolar bir sonraki istekte güncellenir.
-define( 'KAPSUL_CORE_DB_SURUM', '2' );
+define( 'KAPSUL_CORE_DB_SURUM', '3' );
 
 /**
  * Tablo adını verir.
  *
- * @param string $ad 'kapsul' veya 'tahmin'.
+ * @param string $ad 'kapsul', 'tahmin' veya 'not'.
  * @return string
  */
 function kapsul_core_tablo( $ad ) {
@@ -30,6 +30,7 @@ function kapsul_core_tablolari_kur() {
 
 	$kapsul   = kapsul_core_tablo( 'kapsul' );
 	$tahmin   = kapsul_core_tablo( 'tahmin' );
+	$not      = kapsul_core_tablo( 'not' );
 	$karakter = $wpdb->get_charset_collate();
 
 	// dbDelta biçime duyarlıdır: PRIMARY KEY sonrasında iki boşluk olmalı.
@@ -58,9 +59,20 @@ function kapsul_core_tablolari_kur() {
 			KEY siralama (kapsul_id,puan,id)
 		) $karakter;"
 	);
+	dbDelta(
+		"CREATE TABLE $not (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			kapsul_id bigint(20) unsigned NOT NULL,
+			yazan varchar(60) NOT NULL,
+			metin text NOT NULL,
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY kapsul_id (kapsul_id)
+		) $karakter;"
+	);
 
 	// Kurulum yarım kaldıysa sürümü yazma ki sonraki istekte yeniden denensin.
-	foreach ( array( $kapsul, $tahmin ) as $tablo ) {
+	foreach ( array( $kapsul, $tahmin, $not ) as $tablo ) {
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $tablo ) ) ) !== $tablo ) {
 			return;
 		}

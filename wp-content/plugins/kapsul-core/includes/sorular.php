@@ -88,7 +88,7 @@ function kapsul_core_sorulari_dogrula( $sorular ) {
 	$ozel  = 0;
 	foreach ( $sorular as $soru ) {
 		if ( 0 === strpos( $soru, 'ozel:' ) ) {
-			$metin = sanitize_text_field( substr( $soru, 5 ) );
+			$metin = kapsul_core_duz_metin( substr( $soru, 5 ) );
 			if ( '' === $metin || mb_strlen( $metin ) > KAPSUL_CORE_OZEL_UZUNLUK || ++$ozel > KAPSUL_CORE_OZEL_SORU ) {
 				return new WP_Error( 'kapsul_soru', 'Kendi sorularını kontrol et: en fazla 3 soru, her biri en çok 80 karakter.', array( 'status' => 400 ) );
 			}

@@ -22,16 +22,16 @@
 		}
 	}
 
-	async function istek( adres, veri ) {
+	async function istek( adres, veri, basliklar ) {
 		const genel = 'Sunucuya ulaşılamadı. Sayfayı yenileyip tekrar dene.';
 		let yanit;
 		let govde;
 		try {
-			yanit = await fetch( adres, veri && {
+			yanit = await fetch( adres, veri ? {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify( veri ),
-			} );
+			} : { headers: basliklar } );
 			govde = await yanit.json();
 		} catch ( hata ) {
 			throw new Error( genel );
@@ -48,6 +48,27 @@
 		el.className = sinif || '';
 		el.textContent = metin || '';
 		return el;
+	}
+
+	function hareketAzaltilsin() {
+		return window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	}
+
+	function konfeti() {
+		const kutu = oge( 'div', 'ko-konfeti' );
+		const renkler = [ '#f48fb1', '#ffd166', '#8fd3c8', '#b39ddb', '#8a3f74' ];
+		kutu.setAttribute( 'aria-hidden', 'true' );
+		for ( let i = 0; i < 40; i++ ) {
+			const parca = oge( 'span' );
+			parca.style.left = Math.random() * 100 + '%';
+			parca.style.background = renkler[ i % renkler.length ];
+			parca.style.animationDelay = Math.random() * 0.6 + 's';
+			kutu.append( parca );
+		}
+		document.body.append( kutu );
+		window.setTimeout( function () {
+			kutu.remove();
+		}, 3200 );
 	}
 
 	// Evet / Hayır'lı soru kartı. Radyo adları karta özel olmalı.
@@ -69,8 +90,8 @@
 		return kart;
 	}
 
-	function formuBagla( kok, gonder ) {
-		const form = kok.querySelector( '.ko-form' );
+	// Gönderirken düğmeyi kapatır, hatayı formun altında gösterir, başarıda formu temizler.
+	function gonderimiBagla( form, gonder ) {
 		const dugme = form.querySelector( '[type="submit"]' );
 		const hata = form.querySelector( '.ko-hata' );
 		form.addEventListener( 'submit', async function ( olay ) {
@@ -78,18 +99,25 @@
 			hata.textContent = '';
 			dugme.disabled = true;
 			try {
-				await gonder( {
-					takma_ad: form.querySelector( '.ko-ad' ).value.trim(),
-					cevaplar: Array.from( form.querySelectorAll( '.ko-soru input:checked' ), function ( secili ) {
-						return secili.value === '1';
-					} ),
-					web: form.querySelector( '.ko-web' ).value,
-				} );
+				await gonder();
 				form.reset();
 			} catch ( sorun ) {
 				hata.textContent = sorun.message;
 			}
 			dugme.disabled = false;
+		} );
+	}
+
+	function formuBagla( kok, gonder ) {
+		const form = kok.querySelector( '.ko-form' );
+		gonderimiBagla( form, function () {
+			return gonder( {
+				takma_ad: form.querySelector( '.ko-ad' ).value.trim(),
+				cevaplar: Array.from( form.querySelectorAll( '.ko-soru input:checked' ), function ( secili ) {
+					return secili.value === '1';
+				} ),
+				web: form.querySelector( '.ko-web' ).value,
+			} );
 		} );
 	}
 
@@ -198,7 +226,9 @@
 			const kapsul = await istek( kok.dataset.api, veri );
 			sakla( 'kapsul-sahip', kapsul.slug, kapsul.sahip_anahtari );
 			goster( kapsul.slug, kapsul.sahip_anahtari );
-			bul( '.ko-baslik' ).focus();
+			sonuc.classList.add( 'ko-kilitleniyor' );
+			bul( '.ko-baslik' ).focus( { preventScroll: true } );
+			bul( '.ko-kapsul' ).scrollIntoView( { block: 'center' } );
 		} );
 
 		kok.querySelectorAll( '.ko-kopyala' ).forEach( function ( dugme ) {
@@ -230,6 +260,7 @@
 
 		bul( '.ko-yeni' ).addEventListener( 'click', function () {
 			sonuc.hidden = true;
+			sonuc.classList.remove( 'ko-kilitleniyor' );
 			formBolumu.hidden = false;
 			bul( '.ko-ad' ).focus();
 		} );
@@ -252,6 +283,12 @@
 		const durum = bul( '.ko-durum' );
 		const slug = new URLSearchParams( window.location.search ).get( 'k' ) || '';
 		const adres = kok.dataset.api + '/' + slug;
+		const notBolumu = bul( '.ko-not-bolumu' );
+		const notFormu = bul( '.ko-not-formu' );
+		const notDurumu = bul( '.ko-not-durum' );
+		const sahipKutusu = bul( '.ko-sahip' );
+		let kapsul;
+		let sahipAnahtari = '';
 
 		if ( ! /^[a-f0-9]{16}$/.test( slug ) ) {
 			durum.textContent = 'Bu link eksik ya da hatalı. Arkadaşından linki yeniden iste.';
@@ -272,13 +309,80 @@
 			} ) );
 		}
 
-		function puaniYaz( puan ) {
-			durum.textContent = 'Tahmin uyumun: 10’da ' + puan;
+		function puaniYaz( puan, canli ) {
+			const gosterge = bul( '.ko-puan' );
+			let sayi = canli && ! hareketAzaltilsin() ? 0 : puan;
+			gosterge.hidden = false;
+			( function say() {
+				gosterge.textContent = sayi + '/10';
+				if ( sayi < puan ) {
+					sayi++;
+					window.setTimeout( say, 140 );
+					return;
+				}
+				// Ekran okuyucu ara sayıları değil, yalnızca sonucu duyar.
+				durum.textContent = 'Tahmin uyumun: 10’da ' + puan;
+				if ( canli && puan >= 8 && ! hareketAzaltilsin() ) {
+					konfeti();
+				}
+			}() );
+		}
+
+		function notlariOku( anahtar ) {
+			return istek( adres + '/notlar', null, { 'X-Kapsul-Anahtar': anahtar } );
+		}
+
+		function notlariYaz( veri ) {
+			bul( '.ko-notlar' ).hidden = false;
+			bul( '.ko-not-ozeti' ).textContent = veri.notlar
+				? ( veri.sayi ? 'Kilit açıldı! İşte sana bırakılan notlar:' : 'Kilit açıldı ama içeride not yok.' )
+				: ( veri.sayi ? 'Kapsülde ' + veri.sayi + ' not kilitli.' : 'Kapsülde henüz not yok.' ) + ' Açılmasına ' + veri.kalan_gun + ' gün var.';
+			bul( '.ko-not-listesi' ).replaceChildren( ...( veri.notlar || [] ).map( function ( not ) {
+				const satir = oge( 'li' );
+				satir.append( oge( 'strong', '', not.yazan ), oge( 'p', '', not.metin ) );
+				return satir;
+			} ) );
+		}
+
+		function notFormunuAc( metin ) {
+			bul( '.ko-not-baslik' ).textContent = metin;
+			bul( '.ko-yazan-alani' ).hidden = !! sahipAnahtari;
+			bul( '.ko-yazan' ).required = ! sahipAnahtari;
+			notBolumu.hidden = kapsul.notlar_acik;
+		}
+
+		function arkadasNotunuAc( ad ) {
+			notFormunuAc( 'Gelecekteki ' + kapsul.takma_ad + ' için bir not bırak' );
+			bul( '.ko-yazan' ).value = ad;
+			if ( oku( 'kapsul-not' )[ slug ] ) {
+				notFormu.hidden = true;
+				notDurumu.textContent = 'Notun kilitlendi. 31 Aralık 2027’de açılacak.';
+			}
+		}
+
+		function sahibiGoster( anahtar ) {
+			sahipAnahtari = anahtar;
+			bul( '.ko-puan' ).hidden = true;
+			formBolumu.hidden = true;
+			sahipKutusu.hidden = true;
+			notFormu.hidden = false;
+			notDurumu.textContent = '';
+			durum.textContent = 'Bu senin kapsülün. Tahminler geldikçe sıralama burada görünür.';
+			notFormunuAc( 'Gelecekteki kendine not yaz' );
+		}
+
+		async function notlariYenile() {
+			try {
+				notlariYaz( await notlariOku( sahipAnahtari ) );
+			} catch ( sorun ) {
+				bul( '.ko-notlar' ).hidden = false;
+				bul( '.ko-not-ozeti' ).textContent = sorun.message;
+			}
 		}
 
 		durum.textContent = 'Kapsül yükleniyor…';
 		try {
-			const kapsul = await istek( adres );
+			kapsul = await istek( adres );
 			baslik.textContent = kapsul.takma_ad + ' 2027’de neler yapacak?';
 			baslik.hidden = false;
 			durum.textContent = '';
@@ -292,10 +396,14 @@
 		}
 
 		const puan = oku( 'kapsul-tahmin' )[ slug ];
-		if ( oku( 'kapsul-sahip' )[ slug ] ) {
-			durum.textContent = 'Bu senin kapsülün. Tahminler geldikçe sıralama burada görünür.';
+		const kayitliAnahtar = oku( 'kapsul-sahip' )[ slug ];
+		sahipKutusu.hidden = false;
+		if ( kayitliAnahtar ) {
+			sahibiGoster( kayitliAnahtar );
+			notlariYenile();
 		} else if ( puan !== undefined ) {
 			puaniYaz( puan );
+			arkadasNotunuAc( '' );
 		} else {
 			formBolumu.hidden = false;
 		}
@@ -305,7 +413,33 @@
 			sakla( 'kapsul-tahmin', slug, sonuc.puan );
 			formBolumu.hidden = true;
 			siralamayiYaz( sonuc.siralama );
-			puaniYaz( sonuc.puan );
+			puaniYaz( sonuc.puan, true );
+			arkadasNotunuAc( veri.takma_ad );
+			baslik.focus();
+		} );
+
+		gonderimiBagla( notFormu, async function () {
+			notDurumu.textContent = '';
+			await istek( adres + '/not', {
+				takma_ad: sahipAnahtari ? kapsul.takma_ad : bul( '.ko-yazan' ).value.trim(),
+				metin: bul( '.ko-metin' ).value,
+				web: notFormu.querySelector( '.ko-web' ).value,
+			} );
+			if ( sahipAnahtari ) {
+				notDurumu.textContent = 'Notun kilitlendi. 31 Aralık 2027’de açılacak.';
+				notlariYenile();
+			} else {
+				sakla( 'kapsul-not', slug, true );
+				arkadasNotunuAc( '' );
+			}
+		} );
+
+		gonderimiBagla( bul( '.ko-sahip-formu' ), async function () {
+			const anahtar = bul( '.ko-sahip-anahtari' ).value.trim();
+			const notlar = await notlariOku( anahtar );
+			sakla( 'kapsul-sahip', slug, anahtar );
+			sahibiGoster( anahtar );
+			notlariYaz( notlar );
 			baslik.focus();
 		} );
 	}
